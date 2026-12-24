@@ -1,0 +1,71 @@
+/* Serein Design System — Mineral Mist & Pine Ink */
+:root,
+[data-theme="light"] {
+  --bg-canvas: #f6f8f7;
+  --bg-surface: #ffffff;
+  --bg-subtle: #edf2f0;
+  --bg-hover: #e5ece9;
+
+  --border: #dce4e1;
+  --border-strong: #c1cfc9;
+
+  --text-primary: #16201d;
+  --text-secondary: #51605b;
+  --text-muted: #6f7f79;
+
+  --accent: #2e6f65;
+  --accent-hover: #245950;
+  --accent-soft: #dfefea;
+  --accent-contrast: #ffffff;
+
+  --notice: #9b6b43;
+  --notice-soft: #f6efe6;
+
+  --gentle-error: #9e4f4f;
+  --gentle-error-soft: #f7ebeb;
+
+  --font-sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Literata', Georgia, Cambria, 'Times New Roman', serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 1px 2px rgba(22, 32, 29, 0.04);
+  --shadow-focus: 0 0 0 3px rgba(46, 111, 101, 0.22);
+
+  --header-bg: rgba(246, 248, 247, 0.88);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #101715;
+  --bg-surface: #16201d;
+  --bg-subtle: #1e2b27;
+  --bg-hover: #253530;
+
+  --border: #263631;
+  --border-strong: #364b44;
+
+  --text-primary: #e8f0ed;
+  --text-secondary: #9ab0a8;
+  --text-muted: #748a82;
+
+  --accent: #63b3a4;
+  --accent-hover: #79c4b6;
+  --accent-soft: #1b3530;
+  --accent-contrast: #0d1614;
+
+  --notice: #d4a574;
+  --notice-soft: #2b231b;
+
+  --gentle-error: #d98c8c;
+  --gentle-error-soft: #2d1f21;
+
+  --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.22);
+  --shadow-focus: 0 0 0 3px rgba(99, 179, 164, 0.28);
+
+  --header-bg: rgba(16, 23, 21, 0.88);
+  color-scheme: dark;
+}

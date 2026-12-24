@@ -1,0 +1,22 @@
+name = "serein"
+main = "worker/index.ts"
+compatibility_date = "2026-12-24"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "serein-db"
+database_id = "6dd1e94c-709c-44f8-a852-3a0258439577"
+migrations_dir = "migrations"

@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-worker
+.wrangler
+playwright-report
+test-results
+coverage
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
