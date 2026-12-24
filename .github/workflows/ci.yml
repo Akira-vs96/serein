@@ -71,4 +71,4 @@ jobs:
             exit 0
           fi
           npx wrangler d1 migrations apply serein-db --remote
-          npx wrangler pages deploy dist --project-name serein
+          npx wrangler pages deploy dist --project-name sereinapp
