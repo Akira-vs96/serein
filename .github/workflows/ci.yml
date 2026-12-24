@@ -45,7 +45,7 @@ jobs:
           retention-days: 7
 
   deploy:
-    name: Deploy to Cloudflare Workers + D1
+    name: Deploy to Cloudflare Pages + D1
     needs: e2e
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -60,7 +60,8 @@ jobs:
           cache: "npm"
       - run: npm ci
       - run: npm run build
-      - name: Deploy with Wrangler if Cloudflare secrets are configured
+      - run: npm run build:worker
+      - name: Deploy to Cloudflare Pages if secrets are configured
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             echo "CLOUDFLARE_API_TOKEN secret is not set yet."
@@ -70,4 +71,4 @@ jobs:
             exit 0
           fi
           npx wrangler d1 migrations apply serein-db --remote
-          npx wrangler deploy
+          npx wrangler pages deploy dist --project-name serein

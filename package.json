@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:worker": "esbuild worker/index.ts --bundle --format=esm --outfile=dist-worker/index.js --platform=neutral --conditions=workerd,worker,browser",
+    "build:worker": "esbuild worker/index.ts --bundle --format=esm --outfile=dist/_worker.js --platform=neutral --conditions=workerd,worker,browser",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

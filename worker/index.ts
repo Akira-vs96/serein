@@ -527,6 +527,13 @@ app.post("/api/artifacts", async (c) => {
 
 app.all("/api/*", (c) => c.json({ error: "Маршрут API не найден." }, 404));
 
-app.get("*", (c) => c.env.ASSETS.fetch(c.req.raw));
+app.get("*", async (c) => {
+  const assetRes = await c.env.ASSETS.fetch(c.req.raw);
+  if (assetRes.status === 404 && c.req.method === "GET") {
+    const indexUrl = new URL("/index.html", new URL(c.req.url).origin);
+    return c.env.ASSETS.fetch(new Request(indexUrl.toString(), c.req.raw));
+  }
+  return assetRes;
+});
 
 export default app;
