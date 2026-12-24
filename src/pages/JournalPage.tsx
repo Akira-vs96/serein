@@ -46,6 +46,7 @@ export function JournalPage() {
   }
 
   return (
+    <div className="page-container">
     <div className="stack-lg">
       <div className="row-between">
         <div>
@@ -216,6 +217,7 @@ export function JournalPage() {
           </div>
         )}
       </section>
+    </div>
     </div>
   );
 }

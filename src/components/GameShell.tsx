@@ -15,37 +15,45 @@ export function GameShell({ game, progress, progressLabel, children }: GameShell
   const category = getCategoryBySlug(game.categorySlug);
 
   return (
-    <section className="game-shell">
-      <div className="game-shell-header">
-        <div className="game-shell-top">
-          <Link to="/" className="back-link">
-            <ArrowLeft size={16} />
-            К списку практик
-          </Link>
-          <span className="category-chip">{category?.title ?? game.categorySlug}</span>
+    <div className="page-container">
+      <section className="game-shell">
+        <div className="game-shell-header">
+          <div className="game-shell-top">
+            <Link to="/" className="back-link">
+              <ArrowLeft size={16} />
+              К списку практик
+            </Link>
+            <span className="category-chip">{category?.title ?? game.categorySlug}</span>
+          </div>
+
+          <h1 className="game-shell-title">{game.title}</h1>
+          <p className="game-shell-subtitle">{game.summary}</p>
+
+          {typeof progress === "number" && (
+            <div className="stack-sm">
+              {progressLabel && (
+                <span style={{ fontSize: "0.84rem", color: "var(--text-muted)" }} className="tabular">
+                  {progressLabel}
+                </span>
+              )}
+              <div
+                className="progress-track"
+                role="progressbar"
+                aria-valuenow={Math.round(progress)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className="progress-fill"
+                  style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
-        <h1 className="game-shell-title">{game.title}</h1>
-        <p className="game-shell-subtitle">{game.summary}</p>
-
-        {typeof progress === "number" && (
-          <div className="stack-sm">
-            {progressLabel && (
-              <span style={{ fontSize: "0.84rem", color: "var(--text-muted)" }} className="tabular">
-                {progressLabel}
-              </span>
-            )}
-            <div className="progress-track" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
-              <div
-                className="progress-fill"
-                style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
-              />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {children}
-    </section>
+        {children}
+      </section>
+    </div>
   );
 }

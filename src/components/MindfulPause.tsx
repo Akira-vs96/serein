@@ -72,18 +72,49 @@ export function MindfulPause({ completion, onPlayAgain }: MindfulPauseProps) {
     }
   }
 
+  const ringRadius = 56;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const progress = (5 - secondsLeft) / 5;
+  const strokeDashoffset = ringCircumference * (1 - progress);
+
   return (
     <div className="surface-card pause-card stack-md" data-testid="mindful-pause">
       <div className="pause-circle-wrap" aria-live="polite">
         <div className="pause-circle" aria-hidden="true" />
+        <svg className="pause-ring-svg" viewBox="0 0 128 128" aria-hidden="true" style={{ position: "absolute", inset: 0 }}>
+          <circle
+            cx="64"
+            cy="64"
+            r={ringRadius}
+            fill="none"
+            stroke="var(--border)"
+            strokeWidth="3"
+          />
+          <circle
+            cx="64"
+            cy="64"
+            r={ringRadius}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray={ringCircumference}
+            strokeDashoffset={strokeDashoffset}
+            transform="rotate(-90 64 64)"
+            style={{ transition: "stroke-dashoffset 850ms linear" }}
+          />
+        </svg>
         <span className="pause-count tabular">{secondsLeft > 0 ? secondsLeft : "✓"}</span>
       </div>
 
       <div className="stack-sm">
-        <h2 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 600 }}>
+        <h2
+          className="serif"
+          style={{ margin: 0, fontSize: "1.55rem", fontWeight: 600, letterSpacing: "-0.01em" }}
+        >
           {secondsLeft > 0 ? "Осознанная пауза" : "Пауза завершена"}
         </h2>
-        <p style={{ margin: 0, color: "var(--text-secondary)" }}>
+        <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.94rem" }}>
           {completion.summaryLine}
         </p>
       </div>
@@ -91,11 +122,11 @@ export function MindfulPause({ completion, onPlayAgain }: MindfulPauseProps) {
       <p
         className="serif"
         style={{
-          margin: "0.25rem auto 0",
+          margin: "0.2rem auto 0",
           maxWidth: "42ch",
-          fontSize: "1.08rem",
+          fontSize: "1.12rem",
           color: "var(--text-primary)",
-          lineHeight: 1.55,
+          lineHeight: 1.5,
         }}
       >
         {promptText}
