@@ -173,7 +173,7 @@ a {
   background: var(--forest-botanical);
 }
 
-.icon-btn {
+.top-bar .icon-btn {
   width: 36px;
   height: 36px;
   display: inline-flex;
@@ -187,9 +187,30 @@ a {
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-.icon-btn:hover {
+.top-bar .icon-btn:hover {
   background: rgba(245, 243, 238, 0.14);
   border-color: rgba(245, 243, 238, 0.3);
+}
+
+.icon-btn-surface {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.icon-btn-surface:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+  color: var(--text-primary);
 }
 
 .app-main {
@@ -220,11 +241,12 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.48rem;
-  padding: 0.62rem 1.15rem;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  min-height: 46px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
@@ -264,7 +286,7 @@ a {
 .btn-ghost {
   background: transparent;
   color: var(--text-secondary);
-  padding: 0.5rem 0.75rem;
+  padding: 0.65rem 1.05rem;
 }
 
 .btn-ghost:hover:not(:disabled) {
@@ -282,8 +304,16 @@ a {
 }
 
 .btn-sm {
-  padding: 0.42rem 0.82rem;
-  font-size: 0.84rem;
+  padding: 0.48rem 0.92rem;
+  font-size: 0.88rem;
+  min-height: 36px;
+}
+
+.btn-lg {
+  padding: 0.9rem 2rem;
+  font-size: 1.06rem;
+  font-weight: 600;
+  min-height: 52px;
 }
 
 /* Forest Hero Buttons */
@@ -316,7 +346,9 @@ a {
 .textarea,
 .select {
   width: 100%;
-  padding: 0.68rem 0.88rem;
+  padding: 0.85rem 1.1rem;
+  font-size: 1.04rem;
+  line-height: 1.55;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
@@ -334,21 +366,21 @@ a {
 
 .textarea {
   resize: vertical;
-  min-height: 92px;
-  line-height: 1.5;
+  min-height: 124px;
+  line-height: 1.55;
 }
 
 .field-error {
   margin-top: 0.35rem;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   color: var(--gentle-error);
 }
 
 .feedback-banner {
-  padding: 0.9rem 1rem;
+  padding: 1.15rem 1.35rem;
   border-radius: var(--radius-md);
-  font-size: 0.92rem;
-  line-height: 1.5;
+  font-size: 1rem;
+  line-height: 1.6;
   border: 1px solid var(--border);
 }
 
@@ -737,19 +769,19 @@ a {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   Game Shell & Shared Layout Helpers
+   Game Shell & Shared Layout Helpers (Playable Scale)
    ═══════════════════════════════════════════════════════════════════════ */
 .game-shell {
-  max-width: 780px;
+  max-width: 920px;
   margin: 0 auto;
 }
 
 .game-shell-header {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1.25rem;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.4rem;
   border-bottom: 1px solid var(--border);
 }
 
@@ -764,11 +796,11 @@ a {
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
-  font-size: 0.88rem;
+  gap: 0.42rem;
+  font-size: 0.95rem;
   color: var(--text-secondary);
-  padding: 0.3rem 0.55rem;
-  margin-left: -0.55rem;
+  padding: 0.35rem 0.65rem;
+  margin-left: -0.65rem;
   border-radius: var(--radius-sm);
   transition: background-color 140ms ease, color 140ms ease;
 }
@@ -781,7 +813,7 @@ a {
 .game-shell-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+  font-size: clamp(1.85rem, 3vw, 2.4rem);
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.18;
@@ -790,8 +822,79 @@ a {
 .game-shell-subtitle {
   margin: 0;
   color: var(--text-secondary);
-  max-width: 64ch;
-  font-size: 0.96rem;
+  max-width: 68ch;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.game-shell .progress-track {
+  height: 6px;
+}
+
+.game-shell .surface-card {
+  padding: 2.25rem 2.75rem;
+  min-height: 440px;
+}
+
+.game-shell .surface-card.game-stage-center {
+  min-height: 480px;
+  justify-content: center;
+}
+
+.game-shell .surface-card.compact-card {
+  min-height: auto;
+  padding: 1.75rem 2.25rem;
+}
+
+.game-shell .filter-pill {
+  padding: 0.55rem 1rem;
+  font-size: 0.94rem;
+}
+
+.game-shell .chip {
+  font-size: 0.86rem;
+  padding: 0.28rem 0.72rem;
+}
+
+.kbd-key {
+  display: inline-block;
+  padding: 0.14rem 0.52rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  color: var(--text-primary);
+}
+
+.game-lead {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.game-prompt-serif {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.26rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.game-field-label {
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.game-section-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.42rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-primary);
 }
 
 .progress-track {
@@ -866,20 +969,20 @@ a {
 .segmented {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
-  padding: 0.25rem;
+  gap: 0.35rem;
+  padding: 0.3rem;
   border-radius: var(--radius-md);
   background: var(--bg-subtle);
   border: 1px solid var(--border);
 }
 
 .seg-btn {
-  padding: 0.42rem 0.85rem;
+  padding: 0.58rem 1.15rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.86rem;
+  font-size: 0.95rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -894,17 +997,19 @@ a {
 /* ═══════════════════════════════════════════════════════════════════════
    Mindful Pause (5 seconds)
    ═══════════════════════════════════════════════════════════════════════ */
+.game-shell .pause-card,
 .pause-card {
-  max-width: 580px;
+  max-width: 680px;
   margin: 0.5rem auto;
   text-align: center;
-  padding: 2.25rem 1.75rem;
+  padding: 2.5rem 2.25rem;
+  min-height: auto;
 }
 
 .pause-circle-wrap {
   position: relative;
-  width: 128px;
-  height: 128px;
+  width: 144px;
+  height: 144px;
   margin: 0.25rem auto 1rem;
   display: flex;
   align-items: center;
@@ -912,8 +1017,8 @@ a {
 }
 
 .pause-ring-svg {
-  width: 128px;
-  height: 128px;
+  width: 144px;
+  height: 144px;
 }
 
 .pause-circle {
@@ -928,7 +1033,7 @@ a {
 .pause-count {
   position: relative;
   z-index: 1;
-  font-size: 2rem;
+  font-size: 2.25rem;
   font-weight: 600;
   color: var(--accent);
 }
@@ -936,18 +1041,18 @@ a {
 .mood-row {
   display: flex;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
 
 .mood-btn {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 500;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
@@ -959,57 +1064,85 @@ a {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   Game-Specific Styles
+   Game-Specific Styles (Playable Scale)
    ═══════════════════════════════════════════════════════════════════════ */
 .nback-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.65rem;
-  max-width: 288px;
-  margin: 0 auto;
+  grid-template-columns: repeat(3, 96px);
+  gap: 1rem;
+  width: fit-content;
+  margin: 0.5rem auto;
 }
 
 .nback-cell {
-  aspect-ratio: 1;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  border: 2px solid var(--border-strong);
   background: var(--bg-subtle);
-  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
 .nback-cell.active {
   background: var(--accent);
   border-color: var(--accent);
-  transform: scale(0.96);
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 8px 20px rgba(29, 58, 47, 0.22);
+  transform: scale(0.98);
+}
+
+.math-expression {
+  font-size: clamp(3rem, 6.2vw, 4.1rem);
+  font-weight: 600;
+  text-align: center;
+  padding: 1rem 0 0.5rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.math-input {
+  font-size: 1.7rem;
+  font-weight: 600;
+  padding: 0.9rem 1.25rem;
+  text-align: center;
+  max-width: 320px;
+  width: 100%;
+  margin: 0 auto;
+  border-width: 1.5px;
 }
 
 .stroop-word {
-  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-size: clamp(3.1rem, 7vw, 4.35rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   text-align: center;
-  padding: 1.5rem 0;
+  padding: 1.75rem 0;
+  line-height: 1.1;
   user-select: none;
 }
 
 .stroop-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
+  gap: 1rem;
+  max-width: 580px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .stroop-btn {
-  padding: 0.85rem 1rem;
+  padding: 1.15rem 1.4rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   background: var(--bg-surface);
+  font-size: 1.1rem;
   font-weight: 600;
+  min-height: 58px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  gap: 0.65rem;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
 }
 
 .stroop-btn:hover:not(:disabled) {
@@ -1018,17 +1151,17 @@ a {
 }
 
 .color-swatch {
-  width: 12px;
-  height: 12px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .observer-stage {
   position: relative;
-  height: 290px;
+  height: 400px;
   border-radius: var(--radius-lg);
-  background: var(--bg-subtle);
+  background: radial-gradient(circle at center, var(--bg-surface) 0%, var(--bg-subtle) 78%);
   border: 1px solid var(--border);
   overflow: hidden;
   display: flex;
@@ -1037,50 +1170,96 @@ a {
 }
 
 .observer-orb {
-  width: 132px;
-  height: 132px;
+  position: relative;
+  z-index: 1;
+  width: 244px;
+  height: 244px;
   border-radius: 50%;
   background: var(--accent-soft);
-  border: 1.5px solid var(--accent);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent-soft) 60%, transparent);
   animation: calmBreath 8s ease-in-out infinite;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-primary);
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .thought-word {
   position: absolute;
+  z-index: 2;
   font-family: var(--font-serif);
-  font-size: 1.05rem;
-  color: var(--text-muted);
+  font-size: 1.28rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  padding: 0.28rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+  border: 1px solid var(--border);
   pointer-events: none;
   user-select: none;
   white-space: nowrap;
   animation: driftAcross 11s linear forwards;
 }
 
+.time-orb-wrap {
+  position: relative;
+  width: 224px;
+  height: 224px;
+  margin: 0.25rem auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.time-orb {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent-soft) 55%, transparent);
+  animation: calmBreath 6s ease-in-out infinite;
+}
+
+.time-orb-label {
+  position: relative;
+  z-index: 1;
+  font-size: 2.35rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.time-result-value {
+  font-size: clamp(3.25rem, 6.5vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
 .hanoi-board {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  padding: 1rem 0.5rem 0.5rem;
+  gap: 1.25rem;
+  padding: 1rem 0.25rem 0.25rem;
 }
 
 .peg-btn {
   position: relative;
-  height: 196px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border);
+  height: 280px;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--border);
   background: var(--bg-subtle);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding: 0.85rem 0.45rem 0.65rem;
-  gap: 5px;
+  padding: 1.25rem 0.85rem 1.05rem;
+  gap: 8px;
   cursor: pointer;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
@@ -1088,10 +1267,21 @@ a {
 .peg-btn::before {
   content: '';
   position: absolute;
-  bottom: 0.65rem;
-  top: 1.25rem;
-  width: 6px;
-  border-radius: 3px;
+  bottom: 0.9rem;
+  top: 1.4rem;
+  width: 12px;
+  border-radius: 6px;
+  background: var(--border-strong);
+  z-index: 0;
+}
+
+.peg-btn::after {
+  content: '';
+  position: absolute;
+  bottom: 0.6rem;
+  width: 82%;
+  height: 8px;
+  border-radius: 4px;
   background: var(--border-strong);
   z-index: 0;
 }
@@ -1104,28 +1294,99 @@ a {
 .hanoi-disk {
   position: relative;
   z-index: 1;
-  height: 22px;
-  border-radius: 5px;
+  height: 34px;
+  border-radius: 8px;
   background: var(--accent);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 6px rgba(22, 23, 22, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.94rem;
   color: var(--accent-contrast);
   font-weight: 600;
-  transition: transform 160ms ease;
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
 .hanoi-disk.top-selected {
-  transform: translateY(-6px);
+  transform: translateY(-10px);
+  box-shadow: 0 8px 16px rgba(29, 58, 47, 0.24);
 }
 
 .peg-label {
   text-align: center;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-top: 0.55rem;
+}
+
+/* Text & reflection game helpers */
+.puzzle-child-branch {
+  margin-left: 1.5rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--border);
+}
+
+.butterfly-level-2 {
+  margin-left: 1.5rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--border);
+}
+
+.butterfly-level-3 {
+  margin-left: 3rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--border-strong);
+}
+
+.bridge-endpoints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bridge-concept-pill {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 600;
+  padding: 0.48rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+}
+
+.hats-step-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.hats-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-pill);
   font-size: 0.82rem;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
   color: var(--text-muted);
-  margin-top: 0.35rem;
+}
+
+.hats-step-pill.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.dilemma-btn {
+  white-space: normal;
+  text-align: left;
+  line-height: 1.4;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -1162,7 +1423,9 @@ a {
 .option-btn {
   width: 100%;
   text-align: left;
-  padding: 0.8rem 1rem;
+  padding: 1.05rem 1.25rem;
+  font-size: 1.02rem;
+  line-height: 1.5;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--bg-surface);
@@ -1226,10 +1489,10 @@ a {
 }
 
 @keyframes driftAcross {
-  0% { transform: translateX(-140px); opacity: 0; }
-  12% { opacity: 0.72; }
-  88% { opacity: 0.72; }
-  100% { transform: translateX(calc(100vw * 0.75 + 140px)); opacity: 0; }
+  0% { transform: translateX(-160px); opacity: 0; }
+  10% { opacity: 0.92; }
+  90% { opacity: 0.92; }
+  100% { transform: translateX(920px); opacity: 0; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -1307,11 +1570,70 @@ a {
   .surface-card {
     padding: 1.15rem;
   }
+  .game-shell .surface-card {
+    padding: 1.35rem 1.15rem;
+    min-height: auto;
+  }
+  .game-shell .surface-card.game-stage-center {
+    min-height: 360px;
+  }
+  .game-shell .surface-card.compact-card {
+    padding: 1.2rem 1.1rem;
+  }
+  .nback-grid {
+    grid-template-columns: repeat(3, 84px);
+    gap: 0.75rem;
+  }
+  .nback-cell {
+    width: 84px;
+    height: 84px;
+  }
+  .observer-stage {
+    height: 320px;
+  }
+  .observer-orb {
+    width: 184px;
+    height: 184px;
+    font-size: 1.15rem;
+  }
+  .time-orb-wrap {
+    width: 184px;
+    height: 184px;
+  }
+  .time-orb-label {
+    font-size: 1.9rem;
+  }
   .hanoi-board {
     gap: 0.45rem;
   }
   .peg-btn {
-    height: 170px;
+    height: 215px;
+    padding: 0.9rem 0.35rem 0.85rem;
+    gap: 6px;
+  }
+  .peg-btn::before {
+    width: 9px;
+  }
+  .hanoi-disk {
+    height: 26px;
+    font-size: 0.8rem;
+  }
+  .puzzle-child-branch,
+  .butterfly-level-2 {
+    margin-left: 0.65rem;
+    padding-left: 0.65rem;
+  }
+  .butterfly-level-3 {
+    margin-left: 1.25rem;
+    padding-left: 0.65rem;
+  }
+  .bridge-concept-pill {
+    font-size: 1.1rem;
+    padding: 0.4rem 0.85rem;
+  }
+  .seg-btn {
+    padding: 0.48rem 0.78rem;
+    font-size: 0.88rem;
   }
 }
 

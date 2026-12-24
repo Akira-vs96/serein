@@ -121,7 +121,7 @@ export function MentalMathGame() {
       {!started ? (
         <div className="surface-card stack-lg">
           <div className="stack-sm">
-            <span style={{ fontSize: "0.88rem", fontWeight: 500 }}>Сложность</span>
+            <span className="game-field-label">Сложность</span>
             <div className="segmented" role="group" aria-label="Выбор сложности">
               {(
                 [
@@ -144,7 +144,7 @@ export function MentalMathGame() {
           </div>
 
           <div className="stack-sm">
-            <span style={{ fontSize: "0.88rem", fontWeight: 500 }}>Операции</span>
+            <span className="game-field-label">Операции</span>
             <div className="segmented" role="group" aria-label="Выбор операций">
               {(
                 [
@@ -167,7 +167,7 @@ export function MentalMathGame() {
             </div>
           </div>
 
-          <label className="row-wrap" style={{ cursor: "pointer", fontSize: "0.92rem" }}>
+          <label className="row-wrap" style={{ cursor: "pointer", fontSize: "1rem" }}>
             <input
               type="checkbox"
               checked={timerEnabled}
@@ -177,29 +177,19 @@ export function MentalMathGame() {
           </label>
 
           <div>
-            <button type="button" className="btn btn-primary" onClick={startSession}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={startSession}>
               Начать практику
             </button>
           </div>
         </div>
       ) : (
-        <div className="surface-card stack-lg">
-          <div
-            className="tabular"
-            data-testid="math-expression"
-            style={{
-              fontSize: "clamp(2.1rem, 5vw, 3.1rem)",
-              fontWeight: 600,
-              textAlign: "center",
-              padding: "0.75rem 0",
-              letterSpacing: "-0.02em",
-            }}
-          >
+        <div className="surface-card game-stage-center stack-lg">
+          <div className="tabular math-expression" data-testid="math-expression">
             {problem.expression}
           </div>
 
           <form
-            className="stack-sm"
+            className="stack-md"
             onSubmit={(e) => {
               e.preventDefault();
               if (feedback) handleNext();
@@ -213,7 +203,7 @@ export function MentalMathGame() {
               id="math-answer"
               type="text"
               inputMode="numeric"
-              className="input tabular"
+              className="input tabular math-input"
               placeholder="Введите ответ..."
               value={input}
               disabled={Boolean(feedback)}
@@ -221,7 +211,6 @@ export function MentalMathGame() {
                 setInput(e.target.value);
                 if (error) setError(null);
               }}
-              style={{ fontSize: "1.15rem", textAlign: "center", maxWidth: "260px", margin: "0 auto" }}
               autoComplete="off"
             />
             {error && (
@@ -230,22 +219,22 @@ export function MentalMathGame() {
               </div>
             )}
 
-            <div className="row-wrap" style={{ justifyContent: "center", marginTop: "0.5rem" }}>
+            <div className="row-wrap" style={{ justifyContent: "center", marginTop: "0.35rem" }}>
               {!feedback ? (
                 <>
-                  <button type="submit" className="btn btn-primary">
+                  <button type="submit" className="btn btn-primary btn-lg">
                     Проверить
                   </button>
                   <button
                     type="button"
-                    className="btn btn-secondary"
+                    className="btn btn-secondary btn-lg"
                     onClick={() => setShowMethod((s) => !s)}
                   >
                     {showMethod ? "Скрыть способ" : "Показать способ"}
                   </button>
                 </>
               ) : (
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" className="btn btn-primary btn-lg">
                   {index + 1 >= TOTAL_PROBLEMS ? "Завершить сессию" : "Следующий пример"}
                 </button>
               )}

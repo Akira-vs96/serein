@@ -4,6 +4,7 @@ dist-worker
 .wrangler
 playwright-report
 test-results
+game-previews
 coverage
 .env
 .env.*

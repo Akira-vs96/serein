@@ -103,7 +103,7 @@ export function MinimalMovesGame() {
                 aria-pressed={diskCount === count}
                 onClick={() => resetBoard(count)}
               >
-                {count} диска
+                {count} {count === 5 ? "дисков" : "диска"}
               </button>
             ))}
           </div>
@@ -122,7 +122,7 @@ export function MinimalMovesGame() {
           </div>
         )}
 
-        <div className="row-between tabular" style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}>
+        <div className="row-between tabular" style={{ fontSize: "1.04rem", fontWeight: 500, color: "var(--text-secondary)" }}>
           <span data-testid="hanoi-moves">Ходов: {moves}</span>
           <span>Минимум: {bestMoves}</span>
         </div>
@@ -143,7 +143,7 @@ export function MinimalMovesGame() {
                   onClick={() => handlePegClick(pegIdx)}
                 >
                   {visualDisks.map((diskSize, vIdx) => {
-                    const widthPct = 28 + (diskSize / diskCount) * 62;
+                    const widthPct = 32 + (diskSize / diskCount) * 62;
                     const isTop = vIdx === 0 && isSelected;
                     return (
                       <div

@@ -80,7 +80,7 @@ export function ObserverGame() {
       const word =
         OBSERVER_THOUGHT_WORDS[Math.floor(Math.random() * OBSERVER_THOUGHT_WORDS.length)] ??
         "Мысль";
-      const topPercent = 12 + Math.floor(Math.random() * 72);
+      const topPercent = 10 + Math.floor(Math.random() * 76);
       setThoughts((prev) => [...prev.slice(-4), { id, text: word, topPercent }]);
     };
 
@@ -121,18 +121,16 @@ export function ObserverGame() {
       progressLabel={running ? `Осталось примерно ${remaining} с` : undefined}
     >
       {!running ? (
-        <div className="surface-card stack-lg">
-          <p style={{ margin: 0, color: "var(--text-secondary)" }}>
+        <div className="surface-card game-stage-center stack-lg">
+          <p className="game-lead">
             Следите за спокойным дыханием круга. Мимо будут проплывать слова-мысли — не оценивайте
             их. Когда заметите, что внимание увлеклось мыслью, мягко нажмите{" "}
-            <kbd style={{ padding: "0.1rem 0.4rem", border: "1px solid var(--border-strong)", borderRadius: "6px" }}>
-              Space
-            </kbd>{" "}
+            <kbd className="kbd-key">Space</kbd>{" "}
             или кнопку ниже.
           </p>
 
           <div className="stack-sm">
-            <span style={{ fontSize: "0.88rem", fontWeight: 500 }}>Длительность</span>
+            <span className="game-field-label">Длительность</span>
             <div className="segmented" role="group" aria-label="Длительность практики Наблюдатель">
               {SESSION_DURATION_OPTIONS.map((sec) => (
                 <button
@@ -149,7 +147,7 @@ export function ObserverGame() {
           </div>
 
           <div>
-            <button type="button" className="btn btn-primary" onClick={startSession}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={startSession}>
               Начать наблюдение
             </button>
           </div>
@@ -170,11 +168,11 @@ export function ObserverGame() {
           </div>
 
           <div className="row-between">
-            <span className="tabular" style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }} data-testid="observer-count">
+            <span className="tabular" style={{ fontSize: "1.04rem", color: "var(--text-secondary)" }} data-testid="observer-count">
               Замечено отвлечений: {distractions}
             </span>
             <div className="row-wrap">
-              <button type="button" className="btn btn-primary" onClick={logDistraction}>
+              <button type="button" className="btn btn-primary btn-lg" onClick={logDistraction}>
                 Заметил мысль (Space)
               </button>
               <button

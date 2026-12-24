@@ -66,14 +66,14 @@ export function TimeSlowdownGame() {
   return (
     <GameShell game={game}>
       {phase === "setup" && (
-        <div className="surface-card stack-lg">
-          <p style={{ margin: 0, color: "var(--text-secondary)" }}>
+        <div className="surface-card game-stage-center stack-lg">
+          <p className="game-lead">
             Выберите интервал, закройте или расфокусируйте взгляд и нажмите «Остановить», когда
             почувствуете, что это время прошло. Секундомер будет скрыт.
           </p>
 
           <div className="stack-sm">
-            <span style={{ fontSize: "0.88rem", fontWeight: 500 }}>Целевой интервал</span>
+            <span className="game-field-label">Целевой интервал</span>
             <div className="segmented" role="group" aria-label="Выбор интервала времени">
               {INTERVALS.map((sec) => (
                 <button
@@ -90,7 +90,7 @@ export function TimeSlowdownGame() {
           </div>
 
           <div>
-            <button type="button" className="btn btn-primary" onClick={startRun}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={startRun}>
               Запустить скрытый отсчёт
             </button>
           </div>
@@ -98,18 +98,18 @@ export function TimeSlowdownGame() {
       )}
 
       {phase === "running" && (
-        <div className="surface-card stack-lg" style={{ textAlign: "center", padding: "2.5rem 1.5rem" }}>
-          <div className="pause-circle-wrap">
-            <div className="pause-circle" aria-hidden="true" />
-            <span className="tabular" style={{ position: "relative", zIndex: 1, fontWeight: 600, color: "var(--accent)" }}>
+        <div className="surface-card game-stage-center stack-lg" style={{ textAlign: "center" }}>
+          <div className="time-orb-wrap">
+            <div className="time-orb" aria-hidden="true" />
+            <span className="tabular time-orb-label">
               {targetSec} с
             </span>
           </div>
-          <p style={{ margin: 0, color: "var(--text-secondary)" }}>
+          <p className="game-lead">
             Отсчёт идёт в тишине. Нажмите кнопку, когда почувствуете, что прошло {targetSec} секунд.
           </p>
           <div>
-            <button type="button" className="btn btn-primary" onClick={stopRun}>
+            <button type="button" className="btn btn-primary btn-lg" style={{ minWidth: "220px" }} onClick={stopRun}>
               Остановить
             </button>
           </div>
@@ -117,15 +117,15 @@ export function TimeSlowdownGame() {
       )}
 
       {phase === "result" && (
-        <div className="surface-card stack-lg" style={{ textAlign: "center" }}>
+        <div className="surface-card game-stage-center stack-lg" style={{ textAlign: "center" }}>
           <div className="stack-sm">
-            <span style={{ fontSize: "0.88rem", color: "var(--text-muted)" }}>
+            <span style={{ fontSize: "1rem", color: "var(--text-muted)" }}>
               Ваше внутреннее время
             </span>
-            <div className="tabular" data-testid="time-result" style={{ fontSize: "2.4rem", fontWeight: 600 }}>
+            <div className="tabular time-result-value" data-testid="time-result">
               {actualSec.toFixed(1)} с
             </div>
-            <p style={{ margin: 0, color: "var(--text-secondary)" }}>
+            <p className="feedback-banner notice" style={{ margin: "0.5rem auto 0", maxWidth: "520px", fontSize: "1.12rem" }}>
               Погрешность:{" "}
               <strong className="tabular">
                 {diff > 0 ? `+${absDiff.toFixed(1)}` : diff < 0 ? `−${absDiff.toFixed(1)}` : "0.0"} с
@@ -135,10 +135,10 @@ export function TimeSlowdownGame() {
           </div>
 
           <div className="row-wrap" style={{ justifyContent: "center" }}>
-            <button type="button" className="btn btn-primary" onClick={proceedToPause}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={proceedToPause}>
               Завершить и сделать паузу
             </button>
-            <button type="button" className="btn btn-secondary" onClick={startRun}>
+            <button type="button" className="btn btn-secondary btn-lg" onClick={startRun}>
               Попробовать ещё
             </button>
           </div>

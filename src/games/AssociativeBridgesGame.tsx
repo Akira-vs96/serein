@@ -89,12 +89,12 @@ export function AssociativeBridgesGame() {
       <div className="stack-lg">
         <div className="surface-card stack-lg">
           <div className="row-between">
-            <div className="row-wrap" style={{ fontSize: "1.15rem", fontWeight: 600 }}>
-              <span className="chip" style={{ fontSize: "1rem", padding: "0.35rem 0.85rem" }}>
+            <div className="bridge-endpoints">
+              <span className="bridge-concept-pill">
                 {pair[0]}
               </span>
-              <span style={{ color: "var(--text-muted)" }}>→ … →</span>
-              <span className="chip" style={{ fontSize: "1rem", padding: "0.35rem 0.85rem" }}>
+              <span style={{ color: "var(--text-muted)", fontSize: "1.2rem" }}>→ … →</span>
+              <span className="bridge-concept-pill">
                 {pair[1]}
               </span>
             </div>
@@ -119,11 +119,11 @@ export function AssociativeBridgesGame() {
                 {steps.length > LIMITS.MIN_BRIDGE_STEPS && (
                   <button
                     type="button"
-                    className="icon-btn"
+                    className="icon-btn-surface"
                     onClick={() => removeStepField(idx)}
                     aria-label={`Удалить шаг ${idx + 1}`}
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={18} />
                   </button>
                 )}
               </div>
@@ -150,7 +150,7 @@ export function AssociativeBridgesGame() {
         </div>
 
         {state.bridges.length > 0 && (
-          <div className="surface-card stack-md">
+          <div className="surface-card compact-card stack-md">
             <h2 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 600 }}>Недавние цепочки</h2>
             <div className="stack-sm">
               {state.bridges.slice(0, 5).map((bridge) => (

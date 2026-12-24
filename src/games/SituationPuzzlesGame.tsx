@@ -76,14 +76,14 @@ export function SituationPuzzlesGame() {
 
         <div className="surface-card stack-lg">
           <div className="stack-sm">
-            <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 600 }}>{puzzle.title}</h2>
-            <p className="serif" style={{ margin: 0, fontSize: "1.1rem", lineHeight: 1.6 }}>
+            <h2 className="game-section-heading">{puzzle.title}</h2>
+            <p className="game-prompt-serif">
               {puzzle.premise}
             </p>
           </div>
 
           <div className="stack-sm">
-            <span style={{ fontSize: "0.88rem", color: "var(--text-secondary)", fontWeight: 500 }}>
+            <span style={{ fontSize: "0.96rem", color: "var(--text-secondary)", fontWeight: 500 }}>
               Дерево наводящих вопросов ({askedIds.length} из {puzzle.questions.length} открыто)
             </span>
             {puzzle.questions.map((q) => {
@@ -92,9 +92,7 @@ export function SituationPuzzlesGame() {
               return (
                 <div
                   key={q.id}
-                  style={{
-                    marginLeft: q.parentQuestionId ? "1.1rem" : 0,
-                  }}
+                  className={q.parentQuestionId ? "puzzle-child-branch" : undefined}
                 >
                   <button
                     type="button"
@@ -103,7 +101,7 @@ export function SituationPuzzlesGame() {
                     style={{ opacity: parentMissing && !asked ? 0.78 : 1 }}
                   >
                     <div className="row-between">
-                      <span>{q.questionText}</span>
+                      <span style={{ fontSize: "1.02rem" }}>{q.questionText}</span>
                       {asked && (
                         <span className={`chip ${q.answerType}`}>
                           {ANSWER_LABELS[q.answerType]}
@@ -111,7 +109,7 @@ export function SituationPuzzlesGame() {
                       )}
                     </div>
                     {asked && (
-                      <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)", marginTop: "0.3rem" }}>
+                      <div style={{ fontSize: "0.95rem", color: "var(--text-secondary)", marginTop: "0.4rem" }}>
                         {q.hintText}
                       </div>
                     )}
@@ -130,7 +128,7 @@ export function SituationPuzzlesGame() {
           ) : (
             <div className="feedback-banner accent stack-sm">
               <strong>Разгадка:</strong>
-              <p className="serif" style={{ margin: 0, fontSize: "1.02rem" }}>
+              <p className="serif" style={{ margin: 0, fontSize: "1.12rem", lineHeight: 1.6 }}>
                 {puzzle.solution}
               </p>
               <div style={{ marginTop: "0.25rem" }}>

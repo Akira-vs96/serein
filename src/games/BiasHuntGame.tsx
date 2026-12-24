@@ -90,12 +90,12 @@ export function BiasHuntGame() {
           <span className="category-chip" style={{ alignSelf: "flex-start" }}>
             {current.contextTitle}
           </span>
-          <p className="serif" style={{ margin: 0, fontSize: "1.12rem", lineHeight: 1.6 }}>
+          <p className="game-prompt-serif">
             {current.scenarioText}
           </p>
         </div>
 
-        <div className="stack-sm" role="group" aria-label="Варианты когнитивного искажения">
+        <div className="stack-sm" style={{ gap: "0.85rem" }} role="group" aria-label="Варианты когнитивного искажения">
           {options.map((opt) => {
             let cls = "option-btn";
             if (selectedId) {
@@ -110,8 +110,8 @@ export function BiasHuntGame() {
                 disabled={Boolean(selectedId)}
                 onClick={() => handleSelect(opt.id)}
               >
-                <div style={{ fontWeight: 600 }}>{opt.name}</div>
-                <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)", marginTop: "0.15rem" }}>
+                <div style={{ fontWeight: 600, fontSize: "1.08rem" }}>{opt.name}</div>
+                <div style={{ fontSize: "0.95rem", lineHeight: 1.5, color: "var(--text-secondary)", marginTop: "0.25rem" }}>
                   {opt.description}
                 </div>
               </button>

@@ -91,28 +91,32 @@ export function StroopGame() {
       progressLabel={currentTrial ? `Шаг ${idx + 1} из ${trials.length}` : undefined}
     >
       {!currentTrial ? (
-        <div className="surface-card stack-lg">
-          <p style={{ margin: 0, color: "var(--text-secondary)" }}>
+        <div className="surface-card game-stage-center stack-lg">
+          <p className="game-lead">
             Слово и цвет шрифта будут не совпадать, а правило мягко переключится каждые 4 шага:
             выбирайте либо <strong>цвет шрифта</strong>, либо <strong>смысл слова</strong>.
           </p>
+          <div className="row-wrap">
+            <span className="chip yes">Правило 1: цвет шрифта</span>
+            <span className="chip">Правило 2: смысл слова</span>
+          </div>
           <div>
-            <button type="button" className="btn btn-primary" onClick={startSession}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={startSession}>
               Начать дзен-режим
             </button>
           </div>
         </div>
       ) : (
-        <div className="surface-card stack-lg">
+        <div className="surface-card game-stage-center stack-lg">
           <div className="row-between">
             <span
               className="chip yes"
               data-testid="stroop-rule"
-              style={{ fontSize: "0.9rem", padding: "0.32rem 0.78rem" }}
+              style={{ fontSize: "1rem", padding: "0.42rem 0.95rem", fontWeight: 600 }}
             >
               {currentTrial.rule === "color" ? "Правило: цвет шрифта" : "Правило: текст слова"}
             </span>
-            <span style={{ fontSize: "0.84rem", color: "var(--text-muted)" }} className="tabular">
+            <span style={{ fontSize: "0.96rem", color: "var(--text-muted)" }} className="tabular">
               Верно: {correct}
             </span>
           </div>
@@ -144,7 +148,7 @@ export function StroopGame() {
           </div>
 
           {lastHint && (
-            <div style={{ textAlign: "center", fontSize: "0.88rem", color: "var(--text-secondary)" }} role="status">
+            <div style={{ textAlign: "center", fontSize: "0.98rem", color: "var(--text-secondary)" }} role="status">
               {lastHint}
             </div>
           )}

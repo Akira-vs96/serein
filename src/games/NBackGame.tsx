@@ -145,17 +145,15 @@ export function NBackGame() {
       progressLabel={running ? `Шаг ${Math.max(1, currentIdx + 1)} из ${trials.length}` : undefined}
     >
       {!running ? (
-        <div className="surface-card stack-lg">
-          <p style={{ margin: 0, color: "var(--text-secondary)" }}>
+        <div className="surface-card game-stage-center stack-lg">
+          <p className="game-lead">
             На сетке 3×3 по очереди загораются клетки. Нажмите «Совпадение» или клавишу{" "}
-            <kbd style={{ padding: "0.1rem 0.4rem", border: "1px solid var(--border-strong)", borderRadius: "6px" }}>
-              Space
-            </kbd>
+            <kbd className="kbd-key">Space</kbd>
             , когда текущая позиция совпадает с той, что была <strong>N шагов назад</strong>.
           </p>
 
           <div className="stack-sm">
-            <span style={{ fontSize: "0.88rem", fontWeight: 500 }}>Глубина памяти</span>
+            <span className="game-field-label">Глубина памяти</span>
             <div className="segmented" role="group" aria-label="Выбор уровня N-Back">
               {([1, 2, 3] as const).map((level) => (
                 <button
@@ -172,14 +170,14 @@ export function NBackGame() {
           </div>
 
           <div>
-            <button type="button" className="btn btn-primary" onClick={startSession}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={startSession}>
               Начать {nLevel}-Back
             </button>
           </div>
         </div>
       ) : (
-        <div className="surface-card stack-lg" style={{ textAlign: "center" }}>
-          <div style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}>
+        <div className="surface-card game-stage-center stack-lg" style={{ textAlign: "center" }}>
+          <div style={{ fontSize: "1.08rem", fontWeight: 500, color: "var(--text-secondary)" }}>
             {currentIdx < nLevel
               ? `Запоминайте первые позиции (нужно ещё ${nLevel - currentIdx})`
               : `Совпадает ли с позицией ${nLevel} ${nLevel === 1 ? "шаг" : "шага"} назад?`}
@@ -197,7 +195,7 @@ export function NBackGame() {
           <div className="row-wrap" style={{ justifyContent: "center" }}>
             <button
               type="button"
-              className={`btn ${pressedCurrent ? "btn-soft" : "btn-primary"}`}
+              className={`btn btn-lg ${pressedCurrent ? "btn-soft" : "btn-primary"}`}
               disabled={currentIdx < nLevel || pressedCurrent}
               onClick={markMatch}
             >

@@ -97,17 +97,18 @@ export function ButterflyEffectGame() {
 
         <div className="surface-card stack-lg">
           <div className="stack-sm">
-            <h2 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 600 }}>{starter.title}</h2>
-            <p style={{ margin: 0, color: "var(--text-secondary)" }}>{starter.description}</p>
+            <h2 className="game-section-heading">{starter.title}</h2>
+            <p className="game-lead">{starter.description}</p>
           </div>
 
           <div className="stack-sm">
-            <label htmlFor="bf-l1" style={{ fontSize: "0.9rem", fontWeight: 500 }}>
+            <label htmlFor="bf-l1" className="game-field-label">
               1-й порядок — что изменится сразу (сегодня / на этой неделе)?
             </label>
             <textarea
               id="bf-l1"
               className="textarea"
+              style={{ minHeight: "110px" }}
               value={level1}
               onChange={(e) => {
                 setLevel1(e.target.value);
@@ -118,13 +119,14 @@ export function ButterflyEffectGame() {
             />
           </div>
 
-          <div className="stack-sm" style={{ marginLeft: "1rem" }}>
-            <label htmlFor="bf-l2" style={{ fontSize: "0.9rem", fontWeight: 500 }}>
+          <div className="stack-sm butterfly-level-2">
+            <label htmlFor="bf-l2" className="game-field-label">
               2-й порядок — к чему это приведёт через месяц?
             </label>
             <textarea
               id="bf-l2"
               className="textarea"
+              style={{ minHeight: "110px" }}
               value={level2}
               onChange={(e) => {
                 setLevel2(e.target.value);
@@ -135,13 +137,14 @@ export function ButterflyEffectGame() {
             />
           </div>
 
-          <div className="stack-sm" style={{ marginLeft: "2rem" }}>
-            <label htmlFor="bf-l3" style={{ fontSize: "0.9rem", fontWeight: 500 }}>
+          <div className="stack-sm butterfly-level-3">
+            <label htmlFor="bf-l3" className="game-field-label">
               3-й порядок — каким станет эффект через полгода?
             </label>
             <textarea
               id="bf-l3"
               className="textarea"
+              style={{ minHeight: "110px" }}
               value={level3}
               onChange={(e) => {
                 setLevel3(e.target.value);

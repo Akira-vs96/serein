@@ -109,6 +109,11 @@ test.describe("Serein E2E & Boundary Suite", () => {
     await page.getByRole("button", { name: "1-Back", exact: true }).click();
     await page.getByRole("button", { name: "Начать 1-Back" }).click();
     await expect(page.getByRole("img", { name: /Сетка N-Back/i })).toBeVisible();
+    await expect(page.locator(".nback-cell")).toHaveCount(9);
+    const nbackBox = await page.locator(".nback-cell").first().boundingBox();
+    expect(nbackBox).not.toBeNull();
+    expect(nbackBox!.width).toBeGreaterThanOrEqual(80);
+    expect(nbackBox!.height).toBeGreaterThanOrEqual(80);
     await page.waitForTimeout(600);
     await page.getByRole("link", { name: /К списку практик/i }).click();
     await expect(page.locator("[data-testid^='game-card-']")).toHaveCount(12);
@@ -176,6 +181,10 @@ test.describe("Serein E2E & Boundary Suite", () => {
     await page.getByTestId("game-card-observer").click();
     await page.getByRole("button", { name: "Начать наблюдение" }).click();
     await expect(page.getByTestId("observer-count")).toContainText("0");
+    const orbBox = await page.locator(".observer-orb").boundingBox();
+    expect(orbBox).not.toBeNull();
+    expect(orbBox!.width).toBeGreaterThanOrEqual(220);
+    expect(orbBox!.height).toBeGreaterThanOrEqual(220);
     await page.keyboard.press("Space");
     await expect(page.getByTestId("observer-count")).toContainText("1");
     await page.getByRole("button", { name: "Завершить" }).click();
@@ -197,6 +206,9 @@ test.describe("Serein E2E & Boundary Suite", () => {
   }) => {
     await page.getByTestId("game-card-minimal-moves").click();
     await expect(page.getByTestId("hanoi-think-banner")).toContainText("Продумай перед первым кликом");
+    const pegBox = await page.locator(".peg-btn").first().boundingBox();
+    expect(pegBox).not.toBeNull();
+    expect(pegBox!.height).toBeGreaterThanOrEqual(240);
 
     const peg0 = page.getByTestId("hanoi-peg-0");
     const peg1 = page.getByTestId("hanoi-peg-1");

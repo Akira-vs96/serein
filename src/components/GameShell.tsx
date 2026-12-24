@@ -32,7 +32,7 @@ export function GameShell({ game, progress, progressLabel, children }: GameShell
           {typeof progress === "number" && (
             <div className="stack-sm">
               {progressLabel && (
-                <span style={{ fontSize: "0.84rem", color: "var(--text-muted)" }} className="tabular">
+                <span style={{ fontSize: "0.92rem", color: "var(--text-muted)" }} className="tabular">
                   {progressLabel}
                 </span>
               )}

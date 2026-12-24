@@ -124,12 +124,13 @@ export function SixHatsGame() {
       {stepIdx === -1 ? (
         <div className="surface-card stack-lg">
           <div className="stack-sm">
-            <label htmlFor="hats-topic" style={{ fontSize: "0.92rem", fontWeight: 500 }}>
+            <label htmlFor="hats-topic" className="game-field-label" style={{ fontSize: "1.08rem" }}>
               Какую личную задачу или решение вы хотите разобрать?
             </label>
             <textarea
               id="hats-topic"
               className="textarea"
+              style={{ minHeight: "130px" }}
               value={topic}
               onChange={(e) => {
                 setTopic(e.target.value);
@@ -146,7 +147,7 @@ export function SixHatsGame() {
           </div>
 
           <div className="stack-sm">
-            <span style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>
+            <span style={{ fontSize: "0.9rem", color: "var(--text-muted)" }}>
               Или выберите готовый пример:
             </span>
             <div className="row-wrap">
@@ -154,7 +155,7 @@ export function SixHatsGame() {
                 <button
                   key={sample}
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  className="btn btn-secondary btn-sm dilemma-btn"
                   onClick={() => {
                     setTopic(sample);
                     setError(null);
@@ -167,31 +168,55 @@ export function SixHatsGame() {
           </div>
 
           <div>
-            <button type="button" className="btn btn-primary" onClick={startWizard}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={startWizard}>
               Перейти к белой шляпе
             </button>
           </div>
         </div>
       ) : currentHat ? (
         <div className="surface-card stack-lg">
-          <div className="row-wrap" style={{ gap: "0.75rem" }}>
+          <div className="hats-step-pills" aria-label="Этапы метода шесть шляп">
+            {SIX_HATS_SPECS.map((h, i) => (
+              <span
+                key={h.key}
+                className={`hats-step-pill${i === stepIdx ? " active" : ""}`}
+              >
+                <span
+                  style={{
+                    width: "10px",
+                    height: "10px",
+                    borderRadius: "50%",
+                    background: h.swatch,
+                    border: "1px solid var(--border-strong)",
+                    display: "inline-block",
+                    flexShrink: 0,
+                  }}
+                  aria-hidden="true"
+                />
+                {h.title}
+              </span>
+            ))}
+          </div>
+
+          <div className="row-wrap" style={{ gap: "0.85rem" }}>
             <span
               style={{
-                width: "18px",
-                height: "18px",
+                width: "24px",
+                height: "24px",
                 borderRadius: "50%",
                 background: currentHat.swatch,
                 border: "1px solid var(--border-strong)",
                 display: "inline-block",
+                flexShrink: 0,
               }}
               aria-hidden="true"
             />
-            <h2 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 600 }}>
+            <h2 className="game-section-heading">
               {currentHat.title} — {currentHat.role}
             </h2>
           </div>
 
-          <p className="serif" style={{ margin: 0, color: "var(--text-secondary)", fontSize: "1.05rem" }}>
+          <p className="game-prompt-serif" style={{ color: "var(--text-secondary)", fontSize: "1.16rem" }}>
             {currentHat.prompt}
           </p>
 
@@ -202,6 +227,7 @@ export function SixHatsGame() {
             <textarea
               id="hat-note"
               className="textarea"
+              style={{ minHeight: "150px" }}
               value={notes[currentHat.key] ?? ""}
               onChange={(e) => {
                 setNotes((prev) => ({ ...prev, [currentHat.key]: e.target.value }));

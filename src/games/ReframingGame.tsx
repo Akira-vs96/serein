@@ -91,21 +91,22 @@ export function ReframingGame() {
         </div>
 
         <div className="feedback-banner gentle-error">
-          <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "0.25rem" }}>
+          <div style={{ fontSize: "0.88rem", color: "var(--text-muted)", marginBottom: "0.3rem" }}>
             Резкая формулировка
           </div>
-          <p className="serif" style={{ margin: 0, fontSize: "1.14rem" }}>
+          <p className="game-prompt-serif">
             «{current.harshPhrase}»
           </p>
         </div>
 
         <div className="stack-sm">
-          <label htmlFor="reframe-input" style={{ fontSize: "0.9rem", fontWeight: 500 }}>
+          <label htmlFor="reframe-input" className="game-field-label">
             Переформулируйте через «Я-сообщение»
           </label>
           <textarea
             id="reframe-input"
             className="textarea"
+            style={{ minHeight: "140px" }}
             placeholder="Например: Мне важно..., я чувствую..., предлагаю..."
             value={text}
             disabled={compared}
@@ -131,7 +132,7 @@ export function ReframingGame() {
         ) : (
           <div className="feedback-banner accent stack-sm">
             <strong>Эталонные варианты для вдохновения:</strong>
-            <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+            <ul style={{ margin: 0, paddingLeft: "1.3rem", display: "flex", flexDirection: "column", gap: "0.55rem", fontSize: "1.08rem", lineHeight: 1.6 }}>
               {current.examples.map((ex, i) => (
                 <li key={i} className="serif">
                   {ex}

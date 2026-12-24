@@ -110,11 +110,11 @@ export function MindfulPause({ completion, onPlayAgain }: MindfulPauseProps) {
       <div className="stack-sm">
         <h2
           className="serif"
-          style={{ margin: 0, fontSize: "1.55rem", fontWeight: 600, letterSpacing: "-0.01em" }}
+          style={{ margin: 0, fontSize: "1.75rem", fontWeight: 600, letterSpacing: "-0.01em" }}
         >
           {secondsLeft > 0 ? "Осознанная пауза" : "Пауза завершена"}
         </h2>
-        <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.94rem" }}>
+        <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "1rem" }}>
           {completion.summaryLine}
         </p>
       </div>
@@ -123,8 +123,8 @@ export function MindfulPause({ completion, onPlayAgain }: MindfulPauseProps) {
         className="serif"
         style={{
           margin: "0.2rem auto 0",
-          maxWidth: "42ch",
-          fontSize: "1.12rem",
+          maxWidth: "46ch",
+          fontSize: "1.22rem",
           color: "var(--text-primary)",
           lineHeight: 1.5,
         }}
@@ -135,7 +135,7 @@ export function MindfulPause({ completion, onPlayAgain }: MindfulPauseProps) {
       {!saved ? (
         <div className="stack-md" style={{ textAlign: "left" }}>
           <div className="stack-sm">
-            <label htmlFor="reflection-input" style={{ fontSize: "0.86rem", color: "var(--text-secondary)" }}>
+            <label htmlFor="reflection-input" style={{ fontSize: "0.94rem", color: "var(--text-secondary)" }}>
               Короткая заметка в журнал (по желанию)
             </label>
             <textarea
