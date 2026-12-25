@@ -28,21 +28,49 @@ async function safeFetch(url: string, init?: RequestInit): Promise<Response | nu
   }
 }
 
+export function mergeSereinStates(
+  current: SereinState,
+  remote: Partial<SereinState>,
+): SereinState {
+  const mergeById = <T extends { id: string }>(localItems: T[], remoteItems: T[] | undefined): T[] => {
+    const map = new Map<string, T>();
+    for (const item of remoteItems ?? []) map.set(item.id, item);
+    for (const item of localItems) map.set(item.id, item);
+    return Array.from(map.values());
+  };
+
+  return {
+    ...current,
+    sessions: mergeById(current.sessions, remote.sessions).sort((a, b) =>
+      b.completedAt.localeCompare(a.completedAt),
+    ),
+    reflections: mergeById(current.reflections, remote.reflections).sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt),
+    ),
+    bridges: mergeById(current.bridges, remote.bridges).sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt),
+    ),
+    artifacts: mergeById(current.artifacts, remote.artifacts).sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt),
+    ),
+  };
+}
+
 export async function probeCloudAndSync(local: SereinState): Promise<{
   syncMode: SyncMode;
-  mergedState: SereinState;
+  remoteState: Partial<SereinState> | null;
 }> {
   const health = await safeFetch("/api/health", { method: "GET" });
   if (!health) {
-    return { syncMode: "local", mergedState: local };
+    return { syncMode: "local", remoteState: null };
   }
   try {
     const payload = (await health.json()) as { ok?: boolean };
     if (payload.ok !== true) {
-      return { syncMode: "local", mergedState: local };
+      return { syncMode: "local", remoteState: null };
     }
   } catch {
-    return { syncMode: "local", mergedState: local };
+    return { syncMode: "local", remoteState: null };
   }
 
   await safeFetch("/api/users/ensure", {
@@ -57,37 +85,14 @@ export async function probeCloudAndSync(local: SereinState): Promise<{
     method: "GET",
   });
   if (!remoteRes) {
-    return { syncMode: "cloud", mergedState: local };
+    return { syncMode: "cloud", remoteState: null };
   }
 
   try {
     const data = (await remoteRes.json()) as Partial<SereinState>;
-    const mergeById = <T extends { id: string }>(a: T[], b: T[] | undefined): T[] => {
-      const map = new Map<string, T>();
-      for (const item of b ?? []) map.set(item.id, item);
-      for (const item of a) map.set(item.id, item);
-      return Array.from(map.values());
-    };
-
-    const merged: SereinState = {
-      ...local,
-      sessions: mergeById(local.sessions, data.sessions).sort((a, b) =>
-        b.completedAt.localeCompare(a.completedAt),
-      ),
-      reflections: mergeById(local.reflections, data.reflections).sort((a, b) =>
-        b.createdAt.localeCompare(a.createdAt),
-      ),
-      bridges: mergeById(local.bridges, data.bridges).sort((a, b) =>
-        b.createdAt.localeCompare(a.createdAt),
-      ),
-      artifacts: mergeById(local.artifacts, data.artifacts).sort((a, b) =>
-        b.createdAt.localeCompare(a.createdAt),
-      ),
-    };
-    saveLocalState(merged);
-    return { syncMode: "cloud", mergedState: merged };
+    return { syncMode: "cloud", remoteState: data };
   } catch {
-    return { syncMode: "cloud", mergedState: local };
+    return { syncMode: "cloud", remoteState: null };
   }
 }
 

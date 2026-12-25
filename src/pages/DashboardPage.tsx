@@ -4,7 +4,7 @@ import { Shuffle } from "lucide-react";
 import { CATEGORIES, GAMES, getCategoryBySlug } from "../data/catalog";
 import { GameIcon } from "../components/GameIcon";
 import { useSerein } from "../context/SereinContext";
-import { calculateStreakDays } from "../lib/validation";
+import { calculateStreakDays, toLocalDateKey } from "../lib/validation";
 import type { CategorySlug } from "../types/domain";
 
 const DAY_LABELS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"] as const;
@@ -19,10 +19,10 @@ export function DashboardPage() {
     return GAMES.filter((g) => g.categorySlug === selectedCategory);
   }, [selectedCategory]);
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayKey = toLocalDateKey(new Date());
   const todayCount = useMemo(
-    () => state.sessions.filter((s) => s.completedAt.startsWith(todayIso)).length,
-    [state.sessions, todayIso],
+    () => state.sessions.filter((s) => toLocalDateKey(s.completedAt) === todayKey).length,
+    [state.sessions, todayKey],
   );
   const streak = useMemo(() => calculateStreakDays(state.sessions), [state.sessions]);
   const totalSessions = state.sessions.length;
@@ -45,13 +45,18 @@ export function DashboardPage() {
   const weeklyActivity = useMemo(() => {
     const result: { label: string; iso: string; count: number }[] = [];
     const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const countsByDay = new Map<string, number>();
+    for (const s of state.sessions) {
+      const key = toLocalDateKey(s.completedAt);
+      countsByDay.set(key, (countsByDay.get(key) ?? 0) + 1);
+    }
     for (let offset = 6; offset >= 0; offset -= 1) {
-      const d = new Date(now);
-      d.setDate(now.getDate() - offset);
-      const iso = d.toISOString().slice(0, 10);
+      const d = new Date(todayStart);
+      d.setDate(todayStart.getDate() - offset);
+      const iso = toLocalDateKey(d);
       const dayIdx = (d.getDay() + 6) % 7;
-      const count = state.sessions.filter((s) => s.completedAt.startsWith(iso)).length;
-      result.push({ label: DAY_LABELS[dayIdx] ?? "", iso, count });
+      result.push({ label: DAY_LABELS[dayIdx] ?? "", iso, count: countsByDay.get(iso) ?? 0 });
     }
     return result;
   }, [state.sessions]);

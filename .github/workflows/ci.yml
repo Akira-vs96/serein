@@ -67,7 +67,7 @@ jobs:
             echo "CLOUDFLARE_API_TOKEN secret is not set yet."
             echo "Configure it once with:"
             echo "  gh secret set CLOUDFLARE_API_TOKEN --repo ${{ github.repository }}"
-            echo "  gh secret set CLOUDFLARE_ACCOUNT_ID --body \"dfb744a8b001fda692e3841d4bf828c1\" --repo ${{ github.repository }}"
+            echo "  gh secret set CLOUDFLARE_ACCOUNT_ID --body \"<YOUR_CLOUDFLARE_ACCOUNT_ID>\" --repo ${{ github.repository }}"
             exit 0
           fi
           npx wrangler d1 migrations apply serein-db --remote

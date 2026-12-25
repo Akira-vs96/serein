@@ -71,9 +71,41 @@ function logEvent(level: "info" | "error", payload: Record<string, unknown>): vo
   console.log(JSON.stringify({ level, ts: new Date().toISOString(), ...payload }));
 }
 
+const SECURITY_HEADERS: Record<string, string> = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
+
+function applyHeaders(res: Response, extra: Record<string, string> = {}): Response {
+  const headers = new Headers(res.headers);
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    if (!headers.has(key)) headers.set(key, value);
+  }
+  for (const [key, value] of Object.entries(extra)) {
+    headers.set(key, value);
+  }
+  return new Response(res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers,
+  });
+}
+
+app.use("*", async (c, next) => {
+  await next();
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    c.header(key, value);
+  }
+});
+
 app.use("/api/*", async (c, next) => {
   const started = Date.now();
   await next();
+  if (!c.res.headers.has("Cache-Control")) {
+    c.header("Cache-Control", "no-store");
+  }
   logEvent("info", {
     method: c.req.method,
     path: c.req.path,
@@ -108,8 +140,15 @@ async function safeJson(req: Request): Promise<Record<string, unknown> | null> {
 }
 
 app.get("/api/health", async (c) => {
-  await c.env.DB.prepare("SELECT 1 AS ok").first();
-  return c.json({ ok: true, db: "connected", timestamp: new Date().toISOString() });
+  c.header("Cache-Control", "no-store");
+  try {
+    await c.env.DB.prepare("SELECT 1 AS ok").first();
+    return c.json({ ok: true, db: "connected", timestamp: new Date().toISOString() });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Database unavailable";
+    logEvent("error", { method: c.req.method, path: c.req.path, error: message });
+    return c.json({ ok: false, db: "error", timestamp: new Date().toISOString() }, 503);
+  }
 });
 
 app.get("/api/catalog", async (c) => {
@@ -128,6 +167,7 @@ app.get("/api/catalog", async (c) => {
     ).all(),
   ]);
 
+  c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
   return c.json({
     categories: categories.results,
     games: games.results,
@@ -180,8 +220,13 @@ app.patch("/api/users/:id/theme", async (c) => {
   const themeRes = validateTheme(body.preferredTheme);
   if (!themeRes.ok || !themeRes.value) return c.json({ error: themeRes.error }, 400);
 
-  await c.env.DB.prepare("UPDATE users SET preferred_theme = ? WHERE id = ?")
-    .bind(themeRes.value, idRes.value)
+  const now = new Date().toISOString();
+  await c.env.DB.prepare(
+    `INSERT INTO users (id, display_name, preferred_theme, created_at)
+     VALUES (?, 'Практикующий', ?, ?)
+     ON CONFLICT(id) DO UPDATE SET preferred_theme = excluded.preferred_theme`,
+  )
+    .bind(idRes.value, themeRes.value, now)
     .run();
 
   return c.json({ ok: true, preferredTheme: themeRes.value });
@@ -212,8 +257,9 @@ app.get("/api/users/:id/state", async (c) => {
       c.env.DB.prepare(
         `SELECT s.bridge_id, s.step_order, s.step_text
          FROM associative_bridge_steps s
-         INNER JOIN associative_bridges b ON b.id = s.bridge_id
-         WHERE b.user_id = ?
+         WHERE s.bridge_id IN (
+           SELECT id FROM associative_bridges WHERE user_id = ? ORDER BY created_at DESC LIMIT 100
+         )
          ORDER BY s.bridge_id, s.step_order ASC`,
       )
         .bind(userId)
@@ -226,8 +272,9 @@ app.get("/api/users/:id/state", async (c) => {
       c.env.DB.prepare(
         `SELECT i.artifact_id, i.item_key, i.item_order, i.content
          FROM creative_artifact_items i
-         INNER JOIN creative_artifacts a ON a.id = i.artifact_id
-         WHERE a.user_id = ?
+         WHERE i.artifact_id IN (
+           SELECT id FROM creative_artifacts WHERE user_id = ? ORDER BY created_at DESC LIMIT 150
+         )
          ORDER BY i.artifact_id, i.item_key, i.item_order ASC`,
       )
         .bind(userId)
@@ -528,12 +575,21 @@ app.post("/api/artifacts", async (c) => {
 app.all("/api/*", (c) => c.json({ error: "Маршрут API не найден." }, 404));
 
 app.get("*", async (c) => {
+  const reqUrl = new URL(c.req.url);
   const assetRes = await c.env.ASSETS.fetch(c.req.raw);
   if (assetRes.status === 404 && c.req.method === "GET") {
-    const indexUrl = new URL("/index.html", new URL(c.req.url).origin);
-    return c.env.ASSETS.fetch(new Request(indexUrl.toString(), c.req.raw));
+    const indexUrl = new URL("/index.html", reqUrl.origin);
+    const fallbackRes = await c.env.ASSETS.fetch(new Request(indexUrl.toString(), c.req.raw));
+    return applyHeaders(fallbackRes, { "Cache-Control": "no-cache" });
   }
-  return assetRes;
+  if (reqUrl.pathname.startsWith("/assets/")) {
+    return applyHeaders(assetRes, { "Cache-Control": "public, max-age=31536000, immutable" });
+  }
+  const contentType = assetRes.headers.get("Content-Type") ?? "";
+  if (contentType.includes("text/html") || reqUrl.pathname === "/") {
+    return applyHeaders(assetRes, { "Cache-Control": "no-cache" });
+  }
+  return applyHeaders(assetRes);
 });
 
 export default app;

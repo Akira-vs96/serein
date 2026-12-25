@@ -115,18 +115,32 @@ export function makeClientId(prefix: string): string {
   return `${prefix}-${rand}`;
 }
 
-export function calculateStreakDays(sessions: Array<{ completedAt: string }>): number {
+export function toLocalDateKey(input: Date | string): string {
+  const date = input instanceof Date ? input : new Date(input);
+  if (Number.isNaN(date.getTime())) {
+    return typeof input === "string" ? input.slice(0, 10) : "";
+  }
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function calculateStreakDays(
+  sessions: Array<{ completedAt: string }>,
+  now: Date = new Date(),
+): number {
   if (sessions.length === 0) return 0;
   const days = new Set<string>();
   for (const s of sessions) {
-    const d = s.completedAt.slice(0, 10);
-    if (d.length === 10) days.add(d);
+    const key = toLocalDateKey(s.completedAt);
+    if (key.length === 10) days.add(key);
   }
   let streak = 0;
-  const cursor = new Date();
+  const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   for (let i = 0; i < 365; i += 1) {
-    const iso = cursor.toISOString().slice(0, 10);
-    if (days.has(iso)) {
+    const key = toLocalDateKey(cursor);
+    if (days.has(key)) {
       streak += 1;
       cursor.setDate(cursor.getDate() - 1);
     } else if (i === 0) {
