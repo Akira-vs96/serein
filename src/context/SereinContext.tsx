@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type {
   AssociativeBridgeRecord,
   CreativeArtifactRecord,
@@ -39,6 +39,11 @@ const SereinContext = createContext<SereinContextValue | null>(null);
 export function SereinProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SereinState>(() => getInitialState());
   const [syncMode, setSyncMode] = useState<SyncMode>("local");
+  const syncModeRef = useRef<SyncMode>("local");
+
+  useEffect(() => {
+    syncModeRef.current = syncMode;
+  }, [syncMode]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", state.theme);
@@ -74,7 +79,9 @@ export function SereinProvider({ children }: { children: ReactNode }) {
   const toggleTheme = useCallback(() => {
     updateState((prev) => {
       const nextTheme: ThemeMode = prev.theme === "light" ? "dark" : "light";
-      void syncTheme(prev.userId, nextTheme);
+      if (syncModeRef.current === "cloud") {
+        void syncTheme(prev.userId, nextTheme);
+      }
       return { ...prev, theme: nextTheme };
     });
   }, [updateState]);
@@ -109,7 +116,9 @@ export function SereinProvider({ children }: { children: ReactNode }) {
         reflections: reflection ? [reflection, ...prev.reflections] : prev.reflections,
       }));
 
-      await syncSession(state.userId, session, reflection);
+      if (syncModeRef.current === "cloud") {
+        await syncSession(state.userId, session, reflection);
+      }
       return session;
     },
     [state.userId, updateState],
@@ -132,7 +141,9 @@ export function SereinProvider({ children }: { children: ReactNode }) {
         ...prev,
         bridges: [bridge, ...prev.bridges],
       }));
-      await syncBridge(state.userId, bridge);
+      if (syncModeRef.current === "cloud") {
+        await syncBridge(state.userId, bridge);
+      }
       return bridge;
     },
     [state.userId, updateState],
@@ -151,7 +162,9 @@ export function SereinProvider({ children }: { children: ReactNode }) {
         ...prev,
         artifacts: [artifact, ...prev.artifacts],
       }));
-      await syncArtifact(state.userId, artifact);
+      if (syncModeRef.current === "cloud") {
+        await syncArtifact(state.userId, artifact);
+      }
       return artifact;
     },
     [state.userId, updateState],
