@@ -9,6 +9,7 @@ import type {
 } from "../types/domain";
 import {
   getInitialState,
+  mergeSereinStates,
   persistState,
   probeCloudAndSync,
   syncArtifact,
@@ -46,10 +47,16 @@ export function SereinProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     const localSnapshot = getInitialState();
-    void probeCloudAndSync(localSnapshot).then(({ syncMode: mode, mergedState }) => {
+    void probeCloudAndSync(localSnapshot).then(({ syncMode: mode, remoteState }) => {
       if (!active) return;
       setSyncMode(mode);
-      setState(mergedState);
+      if (remoteState) {
+        setState((prev) => {
+          const next = mergeSereinStates(prev, remoteState);
+          persistState(next);
+          return next;
+        });
+      }
     });
     return () => {
       active = false;

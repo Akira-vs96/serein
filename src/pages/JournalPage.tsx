@@ -103,8 +103,15 @@ export function JournalPage() {
       <section className="stack-md">
         <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 600 }}>Заметки после пауз</h2>
         {state.reflections.length === 0 ? (
-          <div className="journal-entry" style={{ color: "var(--text-secondary)" }}>
-            Пока здесь пусто. После любой практики можно оставить пару слов на экране осознанной паузы.
+          <div className="journal-entry stack-sm" style={{ color: "var(--text-secondary)" }}>
+            <p style={{ margin: 0 }}>
+              Пока здесь пусто. После любой практики можно оставить пару слов на экране осознанной паузы.
+            </p>
+            <div>
+              <Link to="/" className="btn btn-secondary btn-sm">
+                Перейти к практикам
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="stack-sm">
@@ -129,8 +136,15 @@ export function JournalPage() {
       <section className="stack-md">
         <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 600 }}>Ассоциативные мосты</h2>
         {state.bridges.length === 0 ? (
-          <div className="journal-entry" style={{ color: "var(--text-secondary)" }}>
-            Сохранённых цепочек пока нет. Попробуйте соединить два понятия в практике «Ассоциативные мосты».
+          <div className="journal-entry stack-sm" style={{ color: "var(--text-secondary)" }}>
+            <p style={{ margin: 0 }}>
+              Сохранённых цепочек пока нет. Попробуйте соединить два понятия в практике «Ассоциативные мосты».
+            </p>
+            <div>
+              <Link to="/games/associative-bridges" className="btn btn-secondary btn-sm">
+                Открыть «Ассоциативные мосты»
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="stack-sm">
@@ -156,8 +170,15 @@ export function JournalPage() {
       <section className="stack-md">
         <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 600 }}>Разборы и переформулировки</h2>
         {state.artifacts.length === 0 ? (
-          <div className="journal-entry" style={{ color: "var(--text-secondary)" }}>
-            Здесь появятся ваши записи из «Рефрейминга», «Эффекта бабочки» и «Шести шляп».
+          <div className="journal-entry stack-sm" style={{ color: "var(--text-secondary)" }}>
+            <p style={{ margin: 0 }}>
+              Здесь появятся ваши записи из «Рефрейминга», «Эффекта бабочки» и «Шести шляп».
+            </p>
+            <div>
+              <Link to="/games/reframing" className="btn btn-secondary btn-sm">
+                Начать «Рефрейминг»
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="stack-sm">
@@ -192,8 +213,15 @@ export function JournalPage() {
       <section className="stack-md">
         <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 600 }}>Последние сессии</h2>
         {state.sessions.length === 0 ? (
-          <div className="journal-entry" style={{ color: "var(--text-secondary)" }}>
-            История сессий появится после первого завершения любой практики.
+          <div className="journal-entry stack-sm" style={{ color: "var(--text-secondary)" }}>
+            <p style={{ margin: 0 }}>
+              История сессий появится после первого завершения любой практики.
+            </p>
+            <div>
+              <Link to="/" className="btn btn-secondary btn-sm">
+                Выбрать практику
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="stack-sm">
