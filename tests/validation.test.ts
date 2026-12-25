@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   LIMITS,
+  calculateStreakDays,
+  toLocalDateKey,
   validateBridgeChain,
   validateIntegerAnswer,
   validateOptionalTextEntry,
   validateTextEntry,
 } from "../src/lib/validation";
+import { mergeSereinStates } from "../src/lib/storage/hybridRepo";
+import type { SereinState } from "../src/types/domain";
 
 describe("Boundary & Input Validation", () => {
   it("rejects empty, non-numeric, out-of-range, and XSS strings in integer inputs", () => {
@@ -41,5 +45,64 @@ describe("Boundary & Input Validation", () => {
     const ok = validateBridgeChain("Мост", "Тишина", ["Арка", "Река", "Вечер"]);
     expect(ok.ok).toBe(true);
     expect(ok.value).toHaveLength(3);
+  });
+
+  it("computes local date keys and streak days accurately", () => {
+    const now = new Date(2026, 11, 25, 12, 0, 0);
+    expect(toLocalDateKey(now)).toBe("2026-12-25");
+
+    const streak = calculateStreakDays(
+      [
+        { completedAt: new Date(2026, 11, 25, 8, 0, 0).toISOString() },
+        { completedAt: new Date(2026, 11, 24, 21, 30, 0).toISOString() },
+        { completedAt: new Date(2026, 11, 23, 19, 0, 0).toISOString() },
+        { completedAt: new Date(2026, 11, 21, 10, 0, 0).toISOString() },
+      ],
+      now,
+    );
+    expect(streak).toBe(3);
+
+    const aliveYesterday = calculateStreakDays(
+      [{ completedAt: new Date(2026, 11, 24, 21, 30, 0).toISOString() }],
+      now,
+    );
+    expect(aliveYesterday).toBe(1);
+  });
+
+  it("merges remote state without overwriting concurrent local edits", () => {
+    const current: SereinState = {
+      userId: "user_123456",
+      theme: "dark",
+      sessions: [
+        {
+          id: "ses_local_1",
+          gameId: "mental-math",
+          score: 90,
+          accuracy: 95,
+          durationSec: 40,
+          difficulty: "standard",
+          completedAt: "2026-12-25T10:05:00.000Z",
+        },
+      ],
+      reflections: [],
+      bridges: [],
+      artifacts: [],
+    };
+    const merged = mergeSereinStates(current, {
+      theme: "light",
+      sessions: [
+        {
+          id: "ses_remote_1",
+          gameId: "stroop",
+          score: 70,
+          accuracy: 80,
+          durationSec: 50,
+          difficulty: "gentle",
+          completedAt: "2026-12-24T10:00:00.000Z",
+        },
+      ],
+    });
+    expect(merged.theme).toBe("dark");
+    expect(merged.sessions.map((s) => s.id)).toEqual(["ses_local_1", "ses_remote_1"]);
   });
 });
