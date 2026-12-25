@@ -12,17 +12,17 @@ interface ErrorBoundaryState {
 }
 
 class ErrorBoundaryInner extends Component<ErrorBoundaryInnerProps, ErrorBoundaryState> {
-  state: ErrorBoundaryState = { hasError: false };
+  override state: ErrorBoundaryState = { hasError: false };
 
   static getDerivedStateFromError(): ErrorBoundaryState {
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo): void {
+  override componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error("[Serein] Uncaught UI error:", error, info.componentStack);
   }
 
-  componentDidUpdate(prevProps: ErrorBoundaryInnerProps): void {
+  override componentDidUpdate(prevProps: ErrorBoundaryInnerProps): void {
     if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
       this.setState({ hasError: false });
     }
@@ -37,7 +37,7 @@ class ErrorBoundaryInner extends Component<ErrorBoundaryInnerProps, ErrorBoundar
     this.props.onGoHome();
   };
 
-  render(): ReactNode {
+  override render(): ReactNode {
     if (!this.state.hasError) {
       return this.props.children;
     }
