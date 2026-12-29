@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
-import worker, { type Env } from "../worker/index";
+import { beforeEach, describe, expect, it } from "vitest";
+import worker, { _resetRateLimiterForTests, type Env } from "../worker/index";
 
-function createMockEnv(options?: { failDb?: boolean }) {
+function createMockEnv(options?: { failDb?: boolean; rowCount?: number }) {
   const executed: Array<{ sql: string; params: unknown[] }> = [];
 
   const makeStatement = (sql: string) => {
@@ -15,6 +15,7 @@ function createMockEnv(options?: { failDb?: boolean }) {
         executed.push({ sql, params });
         if (options?.failDb) throw new Error("D1 unavailable");
         if (sql.includes("SELECT 1")) return { ok: 1 };
+        if (sql.includes("SELECT COUNT(*) AS cnt")) return { cnt: options?.rowCount ?? 0 };
         if (sql.includes("FROM users")) {
           return {
             id: params[0] ?? "user_123456",
@@ -72,27 +73,104 @@ function createMockEnv(options?: { failDb?: boolean }) {
 }
 
 describe("Cloudflare Worker API", () => {
-  it("returns 200 with security and no-store headers on /api/health", async () => {
-    const { env } = createMockEnv();
+  beforeEach(() => {
+    _resetRateLimiterForTests();
+  });
+
+  it("returns 200 without hitting D1 on /api/health", async () => {
+    const { env, executed } = createMockEnv();
     const res = await worker.fetch(new Request("https://sereinapp.pages.dev/api/health"), env);
     expect(res.status).toBe(200);
+    expect(executed).toHaveLength(0);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(res.headers.get("X-Frame-Options")).toBe("DENY");
     expect(res.headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
     const body = (await res.json()) as { ok: boolean; db: string };
     expect(body.ok).toBe(true);
-    expect(body.db).toBe("connected");
+    expect(body.db).toBe("lazy");
   });
 
-  it("returns 503 on /api/health when D1 fails", async () => {
+  it("checks D1 on /api/health/ready and returns 503 when D1 fails", async () => {
+    const okEnv = createMockEnv();
+    const okRes = await worker.fetch(new Request("https://sereinapp.pages.dev/api/health/ready"), okEnv.env);
+    expect(okRes.status).toBe(200);
+    const okBody = (await okRes.json()) as { ok: boolean; db: string };
+    expect(okBody.ok).toBe(true);
+    expect(okBody.db).toBe("connected");
+
     const { env } = createMockEnv({ failDb: true });
-    const res = await worker.fetch(new Request("https://sereinapp.pages.dev/api/health"), env);
+    const res = await worker.fetch(new Request("https://sereinapp.pages.dev/api/health/ready"), env);
     expect(res.status).toBe(503);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     const body = (await res.json()) as { ok: boolean; db: string };
     expect(body.ok).toBe(false);
     expect(body.db).toBe("error");
+  });
+
+  it("enforces body size cap (413), same-origin check (403), write rate limit (429), and per-user row cap", async () => {
+    const { env } = createMockEnv();
+
+    const tooBig = await worker.fetch(
+      new Request("https://sereinapp.pages.dev/api/users/ensure", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Content-Length": "70000" },
+        body: JSON.stringify({ id: "user_123456" }),
+      }),
+      env,
+    );
+    expect(tooBig.status).toBe(413);
+
+    const badOrigin = await worker.fetch(
+      new Request("https://sereinapp.pages.dev/api/users/ensure", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: "https://evil.example" },
+        body: JSON.stringify({ id: "user_123456" }),
+      }),
+      env,
+    );
+    expect(badOrigin.status).toBe(403);
+
+    for (let i = 0; i < 30; i += 1) {
+      const r = await worker.fetch(
+        new Request("https://sereinapp.pages.dev/api/users/ensure", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "CF-Connecting-IP": "1.2.3.4" },
+          body: JSON.stringify({ id: "bad" }),
+        }),
+        env,
+      );
+      expect(r.status).toBe(400);
+    }
+    const rl = await worker.fetch(
+      new Request("https://sereinapp.pages.dev/api/users/ensure", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "1.2.3.4" },
+        body: JSON.stringify({ id: "bad" }),
+      }),
+      env,
+    );
+    expect(rl.status).toBe(429);
+
+    _resetRateLimiterForTests();
+    const capped = createMockEnv({ rowCount: 500 });
+    const capRes = await worker.fetch(
+      new Request("https://sereinapp.pages.dev/api/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: "ses_12345678",
+          userId: "user_12345678",
+          gameId: "mental-math",
+          score: 100,
+          durationSec: 60,
+          difficulty: "standard",
+          completedAt: "2026-12-25T10:00:00.000Z",
+        }),
+      }),
+      capped.env,
+    );
+    expect(capRes.status).toBe(429);
   });
 
   it("caches /api/catalog briefly and uses immutable caching for /assets/*", async () => {

@@ -67,6 +67,83 @@ interface ArtifactItemRow {
 
 const app = new Hono<{ Bindings: Env }>();
 
+const MAX_WRITE_BODY_BYTES = 65_536; // 64 KB
+const WRITE_RATE_LIMIT_MAX = 30;
+const WRITE_RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
+const MAX_RATE_KEYS = 5_000;
+const MAX_USER_SESSIONS = 500;
+const MAX_USER_REFLECTIONS = 500;
+const MAX_USER_BRIDGES = 200;
+const MAX_USER_ARTIFACTS = 200;
+
+const writeRateLimits = new Map<string, { count: number; windowStart: number }>();
+
+export function _resetRateLimiterForTests(): void {
+  writeRateLimits.clear();
+}
+
+function getClientIp(req: Request): string {
+  return (
+    req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown"
+  );
+}
+
+function isAllowedOrigin(origin: string, requestUrl: string): boolean {
+  try {
+    const reqOrigin = new URL(requestUrl).origin;
+    if (origin === reqOrigin || origin === "https://sereinapp.pages.dev") return true;
+    const parsed = new URL(origin);
+    return (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+    );
+  } catch {
+    return false;
+  }
+}
+
+function checkWriteRateLimit(ip: string): { allowed: boolean; retryAfter: number } {
+  const now = Date.now();
+  if (writeRateLimits.size >= MAX_RATE_KEYS && !writeRateLimits.has(ip)) {
+    for (const [k, v] of writeRateLimits) {
+      if (now - v.windowStart >= WRITE_RATE_LIMIT_WINDOW_MS) writeRateLimits.delete(k);
+    }
+    if (writeRateLimits.size >= MAX_RATE_KEYS) {
+      const oldest = writeRateLimits.keys().next().value;
+      if (oldest !== undefined) writeRateLimits.delete(oldest);
+    }
+  }
+  const entry = writeRateLimits.get(ip);
+  if (entry && now - entry.windowStart < WRITE_RATE_LIMIT_WINDOW_MS) {
+    if (entry.count >= WRITE_RATE_LIMIT_MAX) {
+      const retryAfter = Math.max(
+        1,
+        Math.ceil((WRITE_RATE_LIMIT_WINDOW_MS - (now - entry.windowStart)) / 1000),
+      );
+      return { allowed: false, retryAfter };
+    }
+    entry.count += 1;
+  } else {
+    writeRateLimits.set(ip, { count: 1, windowStart: now });
+  }
+  return { allowed: true, retryAfter: 0 };
+}
+
+async function exceedsUserRowCap(
+  db: D1Database,
+  table: "game_sessions" | "reflection_entries" | "associative_bridges" | "creative_artifacts",
+  userId: string,
+  cap: number,
+): Promise<boolean> {
+  const row = await db
+    .prepare(`SELECT COUNT(*) AS cnt FROM ${table} WHERE user_id = ?`)
+    .bind(userId)
+    .first<{ cnt: number }>();
+  return Number(row?.cnt ?? 0) >= cap;
+}
+
 function logEvent(level: "info" | "error", payload: Record<string, unknown>): void {
   console.log(JSON.stringify({ level, ts: new Date().toISOString(), ...payload }));
 }
@@ -101,6 +178,22 @@ app.use("*", async (c, next) => {
 });
 
 app.use("/api/*", async (c, next) => {
+  const method = c.req.method.toUpperCase();
+  if (method === "POST" || method === "PATCH" || method === "PUT" || method === "DELETE") {
+    const contentLengthRaw = c.req.header("content-length");
+    if (contentLengthRaw !== undefined && Number(contentLengthRaw) > MAX_WRITE_BODY_BYTES) {
+      return c.json({ error: "Слишком большой размер запроса (лимит 64 КБ)." }, 413);
+    }
+    const origin = c.req.header("origin");
+    if (origin && !isAllowedOrigin(origin, c.req.url)) {
+      return c.json({ error: "Запрос с этого источника запрещён." }, 403);
+    }
+    const rl = checkWriteRateLimit(getClientIp(c.req.raw));
+    if (!rl.allowed) {
+      c.header("Retry-After", String(rl.retryAfter));
+      return c.json({ error: "Слишком много запросов. Повторите позже." }, 429);
+    }
+  }
   const started = Date.now();
   await next();
   if (!c.res.headers.has("Cache-Control")) {
@@ -140,6 +233,21 @@ async function safeJson(req: Request): Promise<Record<string, unknown> | null> {
 }
 
 app.get("/api/health", async (c) => {
+  c.header("Cache-Control", "no-store");
+  if (c.req.query("db") !== "1") {
+    return c.json({ ok: true, db: "lazy", timestamp: new Date().toISOString() });
+  }
+  try {
+    await c.env.DB.prepare("SELECT 1 AS ok").first();
+    return c.json({ ok: true, db: "connected", timestamp: new Date().toISOString() });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Database unavailable";
+    logEvent("error", { method: c.req.method, path: c.req.path, error: message });
+    return c.json({ ok: false, db: "error", timestamp: new Date().toISOString() }, 503);
+  }
+});
+
+app.get("/api/health/ready", async (c) => {
   c.header("Cache-Control", "no-store");
   try {
     await c.env.DB.prepare("SELECT 1 AS ok").first();
@@ -358,6 +466,10 @@ app.post("/api/sessions", async (c) => {
     accuracy = accRes.value;
   }
 
+  if (await exceedsUserRowCap(c.env.DB, "game_sessions", userIdRes.value, MAX_USER_SESSIONS)) {
+    return c.json({ error: "Достигнут лимит сохранённых сессий." }, 429);
+  }
+
   const statements: D1PreparedStatement[] = [
     c.env.DB.prepare("PRAGMA foreign_keys = ON"),
     c.env.DB.prepare(
@@ -445,6 +557,10 @@ app.post("/api/reflections", async (c) => {
     moodRating = Math.round(mRes.value);
   }
 
+  if (await exceedsUserRowCap(c.env.DB, "reflection_entries", userIdRes.value, MAX_USER_REFLECTIONS)) {
+    return c.json({ error: "Достигнут лимит записей рефлексии." }, 429);
+  }
+
   await c.env.DB.batch([
     c.env.DB.prepare("PRAGMA foreign_keys = ON"),
     c.env.DB.prepare(
@@ -488,6 +604,10 @@ app.post("/api/bridges", async (c) => {
     const stepRes = validateText(body.steps[i], 1, 120, `Шаг ${i + 1}`);
     if (!stepRes.ok || !stepRes.value) return c.json({ error: stepRes.error }, 400);
     validSteps.push(stepRes.value);
+  }
+
+  if (await exceedsUserRowCap(c.env.DB, "associative_bridges", userIdRes.value, MAX_USER_BRIDGES)) {
+    return c.json({ error: "Достигнут лимит ассоциативных мостов." }, 429);
   }
 
   const statements: D1PreparedStatement[] = [
@@ -534,6 +654,10 @@ app.post("/api/artifacts", async (c) => {
 
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 40) {
     return c.json({ error: "Необходимо передать от 1 до 40 элементов записи." }, 400);
+  }
+
+  if (await exceedsUserRowCap(c.env.DB, "creative_artifacts", userIdRes.value, MAX_USER_ARTIFACTS)) {
+    return c.json({ error: "Достигнут лимит сохранённых записей." }, 429);
   }
 
   const statements: D1PreparedStatement[] = [
